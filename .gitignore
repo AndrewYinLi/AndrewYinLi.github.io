@@ -1,0 +1,11 @@
+.DS_Store
+.env
+.env.*
+.firebase/
+firebase-debug*.log
+database-debug*.log
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+service-account*.json
+*.pem
+*.p12

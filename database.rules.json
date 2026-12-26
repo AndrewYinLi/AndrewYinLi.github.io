@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "messages": {
+      ".indexOn": "at",
+      ".read": "auth != null && query.orderByChild == 'at' && query.limitToLast != null && query.limitToLast <= 50",
+      "$id": {
+        ".write": "auth != null && !data.exists() && newData.exists() && $id.matches(/^[-_a-zA-Z0-9]{20}$/) && newData.parent().parent().child('lastPost').child(auth.uid).child('id').val() == $id && newData.parent().parent().child('lastPost').child(auth.uid).child('at').val() == now",
+        ".validate": "newData.hasChildren(['uid', 'text', 'at']) && newData.getPriority() == null",
+        "uid": { ".validate": "newData.val() == auth.uid" },
+        "at": { ".validate": "newData.val() == now" },
+        "name": { ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_][-a-zA-Z0-9_ ]{0,19}$/) && newData.val().toLowerCase() != 'andrew' && !newData.val().endsWith(' ')" },
+        "text": { ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^.*[^ ].*$/) && !newData.val().contains('\\n') && !newData.val().contains('\\r') && !newData.val().contains('\\t')" },
+        "$other": { ".validate": false }
+      }
+    },
+    "lastPost": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid && newData.exists() && newData.child('count').val() <= 50 && ((!data.exists() || data.child('at').val() < now - now % 86400000) ? newData.child('count').val() == 1 : newData.child('count').val() == data.child('count').val() + 1)",
+        ".validate": "newData.hasChildren(['id','at','count']) && newData.parent().parent().child('messages').child(newData.child('id').val()).child('at').val() == now && newData.parent().parent().child('messages').child(newData.child('id').val()).child('uid').val() == auth.uid",
+        "count": { ".validate": "newData.isNumber()" },
+        "id": { ".validate": "newData.isString() && newData.val().matches(/^[-_a-zA-Z0-9]{20}$/)" },
+        "at": { ".validate": "newData.val() == now" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

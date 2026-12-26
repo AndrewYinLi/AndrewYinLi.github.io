@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 640 640" fill="#fff2db">
+  <defs>
+    <path id="petal" d="M-4-7C-10-22-52-29-46-64C-44-80-30-78-25-90C-18-105-6-94 2-99C15-108 24-93 33-91C53-89 59-61 44-42C35-30 22-27 6-10Q22-34 24-55Q13-28 3-17Q9-38 2-73Q4-40-2-22Q-8-45-25-60Q-9-37-4-7Z"/>
+    <g id="hibiscus">
+      <use xlink:href="#petal"/>
+      <use xlink:href="#petal" transform="rotate(72)"/>
+      <use xlink:href="#petal" transform="rotate(144)"/>
+      <use xlink:href="#petal" transform="rotate(216)"/>
+      <use xlink:href="#petal" transform="rotate(288)"/>
+      <path d="M0 1Q35-26 58-67Q40-28 0 5Z"/>
+      <g transform="translate(59 -67)">
+        <circle cx="0" cy="0" r="4"/><circle cx="9" cy="-4" r="3.5"/><circle cx="6" cy="6" r="3.3"/>
+        <circle cx="-6" cy="-6" r="3"/><circle cx="-9" cy="2" r="2.6"/><circle cx="-1" cy="8" r="2.6"/>
+      </g>
+    </g>
+    <path id="leaf" d="M0 0Q-25-36-5-62C3-73 6-80 8-91Q27-51 11-30L-1-14Q-5-33 4-54Q-8-35 0 0"/>
+    <g id="spray">
+      <path d="M0 0Q86-82 44-230Q93-99 6 2Z"/>
+      <use xlink:href="#leaf" transform="translate(14 -29) rotate(-15) scale(1.1)"/>
+      <use xlink:href="#leaf" transform="translate(32 -35) rotate(63)"/>
+      <use xlink:href="#leaf" transform="translate(37 -67) rotate(-23) scale(.94)"/>
+      <use xlink:href="#leaf" transform="translate(50 -74) rotate(44) scale(.9)"/>
+      <use xlink:href="#leaf" transform="translate(49 -112) rotate(-26) scale(.84)"/>
+      <use xlink:href="#leaf" transform="translate(58 -112) rotate(31) scale(.8)"/>
+      <use xlink:href="#leaf" transform="translate(50 -153) rotate(-26) scale(.72)"/>
+      <use xlink:href="#leaf" transform="translate(59 -155) rotate(22) scale(.73)"/>
+      <use xlink:href="#leaf" transform="translate(52 -195) rotate(-17) scale(.86)"/>
+    </g>
+    <g id="plumeria">
+      <path id="p" d="M0 0C-38-28-21-55 0-49Q22-41 0 0Z"/>
+      <use xlink:href="#p" transform="rotate(72)"/><use xlink:href="#p" transform="rotate(144)"/>
+      <use xlink:href="#p" transform="rotate(216)"/><use xlink:href="#p" transform="rotate(288)"/>
+    </g>
+    <g id="curl">
+      <path d="M0 0C4-78 80-96 103-52C118-26 94 8 68-6C43-18 59-51 77-39C85-33 75-23 70-29C64-20 79-15 88-22C106-36 91-67 65-65Q19-62 0 0Z"/>
+      <use xlink:href="#leaf" transform="translate(11 -59) rotate(16) scale(.8)"/>
+      <use xlink:href="#leaf" transform="translate(38 -82) rotate(43) scale(.72)"/>
+    </g>
+  </defs>
+  <use xlink:href="#hibiscus" transform="translate(139 130) rotate(-18) scale(1.21)"/>
+  <use xlink:href="#spray" transform="translate(237 96) rotate(94) scale(.96)"/>
+  <use xlink:href="#plumeria" transform="translate(334 62) rotate(-20) scale(.72)"/>
+  <use xlink:href="#hibiscus" transform="translate(541 95) rotate(15) scale(.64)"/>
+  <use xlink:href="#spray" transform="translate(565 146) rotate(169) scale(.83)"/>
+  <use xlink:href="#plumeria" transform="translate(411 231) rotate(37) scale(.91)"/>
+  <use xlink:href="#curl" transform="translate(225 195) rotate(98) scale(.79)"/>
+  <use xlink:href="#hibiscus" transform="translate(363 381) rotate(42) scale(1.12)"/>
+  <use xlink:href="#spray" transform="translate(286 446) rotate(-46) scale(.98)"/>
+  <use xlink:href="#plumeria" transform="translate(200 311) rotate(2) scale(.76)"/>
+  <use xlink:href="#curl" transform="translate(438 440) rotate(103) scale(.8)"/>
+  <use xlink:href="#hibiscus" transform="translate(535 535) rotate(14) scale(.97)"/>
+  <use xlink:href="#spray" transform="translate(463 562) rotate(-80) scale(.91)"/>
+  <use xlink:href="#plumeria" transform="translate(314 491) rotate(17) scale(.48)"/>
+  <use xlink:href="#hibiscus" transform="translate(138 528) rotate(9) scale(.83)"/>
+  <use xlink:href="#plumeria" transform="translate(58 357) rotate(-25) scale(.83)"/>
+  <use xlink:href="#plumeria" transform="translate(578 385) rotate(28) scale(.62)"/>
+  <use xlink:href="#plumeria" transform="translate(55 430) scale(.45)"/>
+</svg>
