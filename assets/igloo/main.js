@@ -13,6 +13,17 @@ import { createTelevision } from './television.js';
 import { ninjaScene } from './ninjas.js';
 import { createEasel } from './easel.js';
 
+// A cached page from before the easel still imports this file unversioned.
+// Refetch its markup once before trying to initialize the missing canvas.
+if (!document.getElementById('painting')) {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('retry')) {
+    url.searchParams.set('retry', Date.now());
+    location.replace(url);
+  }
+  throw new Error('Missing the easel canvas in the sandcastle page.');
+}
+
 const canvas = document.querySelector('canvas');
 const game = document.querySelector('main');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });

@@ -4,13 +4,44 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>Portfolio</title>
-  <link rel="modulepreload" href="assets/igloo/main.js">
+  <script>
+    {
+      // Pages sets Last-Modified on each deploy. A query on main.js alone
+      // wouldn't carry through to its static or dynamic imports.
+      const retry = new URLSearchParams(location.search).has('retry');
+      const version = retry ? Date.now() : Date.parse(document.lastModified) || Date.now();
+      const modules = [
+        'andrew', 'balloons', 'card/card', 'castle', 'channels', 'chat-store',
+        'chat-ui', 'chat', 'controls', 'easel', 'floors', 'geometry', 'iceberg',
+        'jacuzzi', 'main', 'ninjas', 'outfit', 'outside', 'paint', 'penguin',
+        'pixels', 'room', 'sand', 'television', 'window'
+      ];
+      const imports = {};
+      for (const name of modules) {
+        const path = './assets/igloo/' + name + '.js';
+        imports[path] = path + '?v=' + version;
+      }
+      const map = document.createElement('script');
+      map.type = 'importmap';
+      map.textContent = JSON.stringify({ imports });
+      document.head.append(map);
+
+      function link(rel, file) {
+        const element = document.createElement('link');
+        element.rel = rel;
+        element.href = './assets/igloo/' + file + '?v=' + version;
+        if (rel === 'stylesheet') element.setAttribute('blocking', 'render');
+        document.head.append(element);
+      }
+      link('modulepreload', 'main.js');
+      link('stylesheet', 'style.css');
+      link('stylesheet', 'card/card.css');
+      link('stylesheet', 'easel.css');
+    }
+  </script>
   <link rel="modulepreload" href="assets/igloo/vendor/three.module.min.js">
   <link rel="modulepreload" href="assets/igloo/vendor/three.core.min.js">
   <link rel="preload" href="assets/igloo/fonts/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
-  <link rel="stylesheet" href="assets/igloo/style.css">
-  <link rel="stylesheet" href="assets/igloo/card/card.css">
-  <link rel="stylesheet" href="assets/igloo/easel.css">
 </head>
 <body>
   <main>
@@ -188,7 +219,19 @@
         game.play();
       } catch (error) {
         console.error(error);
-        loading.textContent = 'Unable to open the sandcastle. Check that WebGL is enabled and reload.';
+        canvas.classList.remove('playing');
+        loading.textContent = /WebGL context/i.test(error.message)
+          ? 'The sandcastle needs WebGL 2. Check that hardware acceleration is enabled.'
+          : 'The sandcastle couldn’t finish loading.';
+        const url = new URL(location.href);
+        url.searchParams.set('retry', Date.now());
+        const retry = document.createElement('a');
+        retry.href = url;
+        retry.textContent = 'Try again';
+        const portfolio = document.createElement('a');
+        portfolio.href = './portfolio.html';
+        portfolio.textContent = 'View the portfolio without 3D';
+        loading.append(retry, portfolio);
         loading.hidden = false;
       }
     });

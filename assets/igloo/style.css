@@ -113,6 +113,13 @@ button:focus-visible {
 #loading {
   font: 400 24px var(--display);
   text-align: center;
+  padding-inline: 20px;
+}
+
+#loading a {
+  color: inherit;
+  padding: 10px;
+  font-size: 20px;
 }
 
 .spinner {
