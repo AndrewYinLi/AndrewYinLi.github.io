@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 925 52">
+  <defs>
+    <path id="T" d="M0 2Q13 0 31 1M16 2Q15 17 16 30"/>
+    <path id="H" d="M2 1Q0 13 1 30M0 17Q13 14 27 14M28 0Q26 12 27 30"/>
+    <path id="I" d="M2 1Q0 16 1 30"/>
+    <path id="S" d="M29 5C25-2 0 0 1 9C2 16 30 13 29 22C28 31 6 33 0 26"/>
+    <path id="A" d="M0 30Q7 15 16 1Q23 12 32 30M5 20Q17 18 26 18"/>
+    <path id="P" d="M2 30L1 4C33-7 44 13 3 17"/>
+    <path id="R" d="M2 30L1 4C33-7 44 12 4 16Q16 20 30 30"/>
+    <path id="O" d="M15 2C2 3-4 18 4 26C13 35 32 29 32 14C32 5 25 0 15 2Z"/>
+    <path id="D" d="M3 4L2 29C43 31 40-6 0 3"/>
+    <path id="Y" d="M0 2Q4 9 13 16L12 30M30 0Q19 11 13 16"/>
+    <path id="N" d="M0 30L2 1Q13 16 27 29Q26 15 29 0"/>
+    <path id="U" d="M1 2C-1 17-1 31 12 30S29 17 28 1"/>
+    <path id="E" d="M0 3Q14 1 28 1M2 3L1 29L28 27M2 16L21 13"/>
+    <path id="M" d="M0 30L5 1L18 23L31 1L36 29"/>
+    <g id="title" transform="translate(17 10) scale(.92 1) skewX(-28)">
+      <use href="#T"/>
+      <use href="#H" x="39"/>
+      <use href="#I" x="79"/>
+      <use href="#S" x="93"/>
+      <use href="#I" x="155"/>
+      <use href="#S" x="169"/>
+      <use href="#A" x="227"/>
+      <use href="#P" x="291"/>
+      <use href="#A" x="325"/>
+      <use href="#R" x="369"/>
+      <use href="#O" x="411"/>
+      <use href="#D" x="456"/>
+      <use href="#Y" x="492"/>
+      <path d="M529 25L526 34"/>
+      <use href="#D" x="562"/>
+      <use href="#O" x="605"/>
+      <use href="#N" x="649"/>
+      <path d="M691 0L690 8"/>
+      <use href="#T" x="702"/>
+      <use href="#S" x="758"/>
+      <use href="#U" x="799"/>
+      <use href="#E" x="840"/>
+      <use href="#M" x="899"/>
+      <use href="#E" x="947"/>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#title" stroke="#550a1b" stroke-width="15"/>
+    <use href="#title" stroke="white" stroke-width="7.3"/>
+  </g>
+</svg>

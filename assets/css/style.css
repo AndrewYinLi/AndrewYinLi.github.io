@@ -1,116 +1,47 @@
-body, html{
-  width:100%;
-  height:100%;
-  background-color:#f3f5f4;
-}
-
-hr.thicc{
-  border:1px solid #313131;
-  margin-left:10%;
-  margin-right:50%;
-}
-
-#about{
-  font-family:'Reenie Beanie', cursive;
-}
-
-#about h1{
-  font-size:90px;
-  color:#313131;
-  padding-left:10%;
-  line-height:0;
-}
-
-#about h2{
-  font-size:30px;
-  color:#414141;
-  margin-right:50%;
-  margin-left:12.5%;
-  line-height:1;
-}
-
-#about h3{
-  font-size:24px;
-  color:#414141;
-  margin-right:50%;
-  margin-left:12.5%;
-  line-height:0;
-}
-
-#experience{
-  font-family:'Roboto', sans-serif;
-  display:inline;
-}
-
-#experience h1{
-  font-size:24px;
-  font-weight:100;
-  padding-left:10%;
-}
-
-#experience h2{
-  font-weight:300;
-  font-size:20px;
+body {
+  margin: 0;
+  background: #f3f5f4;
   color: #414141;
-  margin-left:12.5%;
-  margin-right:50%
+  font: 300 clamp(1rem, 2vw, 1.25rem)/1.5 'Roboto', sans-serif;
 }
 
-#experience h3{
-  font-weight:300;
-  font-size:16px;
-  color: #414141;
-  margin-left:15%;
-  margin-right:50%
+main {
+  padding: clamp(2rem, 6vw, 5rem) 10%;
 }
 
-#projects{
-  font-family:'Roboto', sans-serif;
-  display:inline;
+p {
+  margin: 0;
 }
 
-#projects h1{
-  font-size:24px;
-  font-weight:100;
-  padding-left:10%;
+.location {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  margin-bottom: 0.5em;
 }
 
-#projects h2{
-  font-weight:300;
-  font-size:20px;
-  color: #4379c0;
-  margin-left:12.5%;
-  margin-right:50%
+nav {
+  display: flex;
+  gap: 1em;
 }
 
-#projects h3{
-  font-weight:300;
-  font-size:16px;
-  color:#414141;
-  margin-left:15%;
-  margin-right:50%;
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
 }
 
-#projects a{
-  color:#4379c0;
+h1 {
+  margin: 2em 0 0;
+  font-size: 1.25em;
+  font-weight: 300;
 }
 
-#contact{
-  font-family:'Roboto', sans-serif;
-  font-size:18px;
-  font-weight:100;
+h2 {
+  margin: 1.25em 0 0;
+  font-size: 1em;
+  font-weight: 400;
 }
 
-#contact a{
-  color:#414141;
-  text-decoration:none;
-}
-
-#contact ul{
-  padding-left:12.5%;
-  list-style:none;
-}
-#contact li{
-  display:inline;
-  padding:0 4px;
+#experience span {
+  display: inline-block;
 }
