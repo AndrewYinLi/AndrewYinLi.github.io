@@ -1,5 +1,13 @@
 {
   "rules": {
+    "painting": {
+      ".read": "auth != null",
+      ".write": "auth != null && newData.hasChildren()",
+      ".validate": "newData.getPriority() == null",
+      "$row": {
+        ".validate": "$row.matches(/^y([0-9]|[1-8][0-9]|9[0-5])$/) && newData.isString() && newData.val().matches(/^[0-9a-f]{128}$/) && newData.getPriority() == null"
+      }
+    },
     "messages": {
       ".indexOn": "at",
       ".read": "auth != null && query.orderByChild == 'at' && query.limitToLast != null && query.limitToLast <= 50",

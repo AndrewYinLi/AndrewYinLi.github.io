@@ -4,7 +4,6 @@ import { block, group, material, mesh, outline, oval, shadow } from './geometry.
 import { buildLanding, upper, rise } from './floors.js';
 import { buildCastle } from './castle.js';
 import { sunlit, trim, packed, sandInk, sandBlock } from './sand.js';
-import { outside } from './outside.js';
 import { windowView } from './window.js';
 
 // Leave room for the penguin's body in front of the projecting trim.
@@ -59,7 +58,6 @@ function windowFrame(parent) {
 }
 
 export function buildRoom(scene, renderer) {
-  const palms = outside(scene.parent);
   const { flags, rampart, sandfall } = buildCastle(scene);
   const stage = group(scene, upper.x, rise, -3.17);
   stage.scale.setScalar(0.81);
@@ -67,5 +65,5 @@ export function buildRoom(scene, renderer) {
   const surfaces = buildLanding(scene);
   const frame = windowFrame(scene);
   const windowProp = windowView(frame, renderer);
-  return { barriers: [door(scene), barrier(frame, 0.53), back], stage, surfaces, flags, palms, rampart, sandfall, windowProp };
+  return { barriers: [door(scene), barrier(frame, 0.53), back], stage, surfaces, flags, rampart, sandfall, windowProp };
 }

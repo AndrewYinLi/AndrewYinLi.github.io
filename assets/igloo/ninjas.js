@@ -26,19 +26,10 @@ function dress(body) {
       mesh(body, new THREE.TubeGeometry(path, 8, 0.041, 6), cloth);
     }
   }
-  const eyes = group(body, 0, 1.85, 0.363);
-  eyes.rotation.x = -0.43;
-  oval(eyes, material(0xfffdf2), 0, 0, 0, 0.22, 0.109, 0.058);
-  for (const side of [-1, 1]) {
-    oval(eyes, cloth, side * 0.084, 0, 0.054, 0.039, 0.058, 0.024);
-  }
-  oval(body, cloth, 0, 1.704, 0.438, 0.236, 0.161, 0.185);
-  oval(body, material(0x85858b), 0, 1.72, 0.46, 0.216, 0.141, 0.18);
-  return eyes;
 }
 
 function throwingStar(room) {
-  const root = group(room, -3.65, 0.29, 5.14);
+  const root = group(room, -6.27, 0.29, 6.14);
   root.rotation.set(-0.32, -0.22, -0.26);
   const shape = new THREE.Shape();
   shape.moveTo(0.63, 0);
@@ -63,7 +54,7 @@ function throwingStar(room) {
   const facet = new THREE.ShapeGeometry(edge);
   const silver = material(0x8599b8);
   for (let i = 0; i < 4; i++) mesh(root, facet, silver, 0, 0, 0.086).rotation.z = PI / 2 * i;
-  shadow(room, -3.65, 0.019, 5.05, 0.78, 0.28, 0.55, 0x85481e);
+  shadow(room, root.position.x, 0.019, root.position.z - 0.09, 0.78, 0.28, 0.55, 0x85481e);
   const glint = group(root, 0.43, 0.058, 0.108);
   const shine = new THREE.MeshBasicMaterial({ color: 0xfffdec });
   for (let i = 0; i < 2; i++) {

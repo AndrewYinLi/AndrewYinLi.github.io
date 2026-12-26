@@ -39,11 +39,12 @@ function plumage(body, feathers, outfit) {
   shirt(body, profile, depth, outfit);
 }
 
-function face(body, aviators) {
-  const eyes = group(body, 0, 1.848, 0.294);
+function face(body, aviators, disguise) {
+  const eyes = group(body, 0, 1.848, disguise ? 0.35 : 0.294);
   for (const side of [-1, 1]) {
     const eye = group(eyes, side * 0.216);
     eye.rotation.set(-0.34, side * 0.49, 0, 'YXZ');
+    if (disguise) oval(eye, cream, 0, 0, -0.024, 0.106, 0.105, 0.034);
     oval(eye, black, 0, 0, 0, 0.063, 0.077, 0.041);
   }
 
@@ -55,7 +56,7 @@ function face(body, aviators) {
   const beak = new THREE.LatheGeometry(bill.getPoints(30), 40);
   beak.scale(1, 1, 0.77);
   mesh(body, beak, orange, 0, 1.782, 0.328).rotation.x = PI / 2 + 0.18;
-  sunglasses(body, aviators);
+  if (!disguise) sunglasses(body, aviators);
   return eyes;
 }
 
@@ -117,7 +118,8 @@ export function createPenguin(scene, { guest = false, disguise = null } = {}) {
   const figure = group(root);
   const body = group(figure);
   plumage(body, feathers, outfit);
-  const eyes = disguise ? disguise.dress(body) : face(body, !guest);
+  if (disguise) disguise.dress(body);
+  const eyes = face(body, !guest, disguise);
   const limbs = [-1, 1].map(side => ({
     side, foot: foot(figure, side), arm: flipper(body, side, feathers, outfit)
   }));

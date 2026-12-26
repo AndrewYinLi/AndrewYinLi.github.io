@@ -1,7 +1,7 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import {
-  getDatabase, ref, query, orderByChild, limitToLast, onValue, push, update, increment, serverTimestamp
+  getDatabase, ref, query, orderByChild, limitToLast, onValue, push, update, increment, serverTimestamp, runTransaction
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-database.js';
 import { chatResponse } from './chat.js';
 
@@ -14,11 +14,34 @@ const config = {
 
 const day = 86400000;
 
-export async function connectChat(render, onError) {
+// Chat and the shared easel use the same anonymous session.
+async function connect() {
   const app = initializeApp(config);
   const auth = getAuth(app);
   const db = getDatabase(app);
   const { user: { uid } } = await signInAnonymously(auth);
+  return { db, uid };
+}
+
+const session = connect();
+
+export async function connectPainting(render, onError) {
+  const { db } = await session;
+  const painting = ref(db, 'painting');
+  // Wait for the first snapshot so a fill always uses the actual picture.
+  await new Promise((resolve, reject) => {
+    let ready = false;
+    onValue(painting, snapshot => {
+      render(snapshot.val() ?? {});
+      ready = true;
+      resolve();
+    }, error => ready ? onError() : reject(error));
+  });
+  return merge => runTransaction(painting, merge);
+}
+
+export async function connectChat(render, onError) {
+  const { db, uid } = await session;
   const messages = ref(db, 'messages');
   const usage = ref(db, 'lastPost/' + uid);
   let offset = 0, connected = false, lastPost;

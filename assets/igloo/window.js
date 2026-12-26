@@ -241,7 +241,9 @@ export function windowView(frame, renderer) {
     uv.setY(i, 0.5 + (position.getY(i) - 0.15 * position.getX(i)) / 2.4);
   }
   const target = new THREE.WebGLRenderTarget(320, 384, { samples: 2 });
-  mesh(frame, pane, new THREE.MeshBasicMaterial({ map: target.texture }), 0, 0, 0.075);
+  const glass = new THREE.MeshBasicMaterial({ map: target.texture });
+  const moonlight = new THREE.Color(0x6080ce);
+  mesh(frame, pane, glass, 0, 0, 0.075);
   const center = frame.localToWorld(new THREE.Vector3());
   const draw = curtains(frame);
   const views = [seascape, blizzard, space, newYork];
@@ -268,7 +270,7 @@ export function windowView(frame, renderer) {
       changing = true;
       elapsed = 0;
     },
-    update(dt, time) {
+    update(dt, time, night) {
       let refresh = false;
       if (changing) {
         const previous = elapsed;
@@ -280,6 +282,7 @@ export function windowView(frame, renderer) {
         draw(THREE.MathUtils.smoothstep(elapsed, 0, close) - THREE.MathUtils.smoothstep(elapsed, open, duration));
         changing = elapsed < duration;
       }
+      glass.color.setHex(0xffffff).lerp(moonlight, index === 0 ? night : 0);
       if (refresh || scenes[index].update) render(time);
     }
   };

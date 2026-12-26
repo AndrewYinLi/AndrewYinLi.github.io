@@ -137,6 +137,8 @@ export function chatUI(bar, field, speak) {
     try {
       const store = await ready;
       const response = await store.send(text, author);
+      // The log uses column-reverse, so zero is the newest line.
+      document.querySelector('#chat-log').scrollTop = 0;
       if (field.value.trim() === text) field.value = '';
       notice.hidden = true;
       speak(response);

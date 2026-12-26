@@ -5,7 +5,7 @@ import { rise, tub, tubAccess } from './floors.js';
 const { sin, cos, PI } = Math;
 const surface = 0.62;
 
-function buildTub(parent) {
+function buildTub(parent, onSplash) {
   const radius = tub.radius;
   const steel = material(0x506a81, 44);
   const enamel = material(0xf8fdff, 42);
@@ -40,7 +40,70 @@ function buildTub(parent) {
   }
   water.geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   water.rotation.x = -PI / 2;
+  water.userData.onBalloon = onSplash;
   return [shell, lip, water];
+}
+
+function overflow(parent) {
+  const wet = new THREE.MeshBasicMaterial({ color: 0x925522, transparent: true, depthWrite: false });
+  const pool = new THREE.MeshBasicMaterial({ color: 0x45d9ec, transparent: true, depthWrite: false });
+  const shape = new THREE.CircleGeometry(1, 96).rotateX(-PI / 2);
+  const vertices = shape.attributes.position;
+  for (let i = 1; i < vertices.count; i++) {
+    const a = 2 * PI * (i - 1) / 96;
+    const r = 2.06 + 0.13 * sin(5 * a) + 0.09 * cos(8 * a) + 0.06 * sin(13 * a);
+    vertices.setXYZ(i, r * cos(a), 0, -r * sin(a));
+  }
+  const sand = mesh(parent, shape, wet, 0, 0.016);
+  const water = mesh(parent, shape, pool, 0, 0.018);
+  const spray = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 8, 6), material(0xffffff), 96);
+  const drop = new THREE.Object3D();
+  for (let i = 0; i < spray.count; i++) {
+    spray.setColorAt(i, new THREE.Color(i % 4 ? 0x36dcff : 0xe1ffff));
+  }
+  parent.add(spray);
+  spray.frustumCulled = false;
+  for (const effect of [sand, water, spray]) {
+    effect.visible = false;
+    effect.raycast = () => {};
+  }
+
+  const { smoothstep } = THREE.MathUtils;
+  let age = 3, wetness = 0;
+  return {
+    burst() { age = 0; },
+    update(dt) {
+      if (age >= 3) return;
+      age += dt;
+      spray.visible = age < 1;
+      if (spray.visible) {
+        // Stagger the jets, then let gravity carry each drop over the lip.
+        for (let i = 0; i < spray.count; i++) {
+          const t = age - (i % 6) * 0.038;
+          const angle = i * 2.4;
+          const speed = 3.2 + (i % 7) * 0.33;
+          const y = surface + t * (speed - 8.4 * t);
+          const radius = 0.64 + t * (1.8 + (i % 5) * 0.16);
+          const size = t > 0 && y > 0 ? 0.12 - 0.085 * t : 0;
+          drop.position.set(radius * sin(angle), y, radius * cos(angle));
+          drop.scale.set(size, size * (1.4 + 0.24 * (i % 4)), size);
+          drop.rotation.set(Math.atan2(2, speed - 16.8 * t), angle, 0, 'YXZ');
+          drop.updateMatrix();
+          spray.setMatrixAt(i, drop.matrix);
+        }
+        spray.instanceMatrix.needsUpdate = true;
+      }
+      wetness = Math.max(wetness, smoothstep(age, 0.45, 0.89));
+      if (age > 1.15) wetness = 1 - smoothstep(age, 1.15, 3);
+      sand.visible = wetness > 0;
+      wet.opacity = 0.53 * wetness;
+      sand.scale.setScalar(0.58 + 0.42 * wetness);
+      const depth = smoothstep(age, 0.45, 0.83) * (1 - smoothstep(age, 0.93, 1.94));
+      water.visible = depth > 0;
+      pool.opacity = depth * 0.72;
+      water.scale.setScalar(0.55 + 0.39 * depth);
+    }
+  };
 }
 
 function jets(parent) {
@@ -75,8 +138,11 @@ function jets(parent) {
 
 export function createJacuzzi(room, penguin) {
   const root = group(room, tub.x, rise, tub.z);
-  const targets = buildTub(root);
-  const bubbles = jets(root);
+  const spill = overflow(root);
+  const targets = buildTub(root, spill.burst);
+  const foam = group(root);
+  foam.userData.onBalloon = spill.burst;
+  const bubbles = jets(foam);
   const position = penguin.root.position;
   const center = new THREE.Vector3(tub.x, rise + 0.09, tub.z);
   let soaking = false, jump = null, splash = 0;
@@ -111,6 +177,7 @@ export function createJacuzzi(room, penguin) {
       penguin.animate(dt, time, 0);
     }
     bubbles(time, sin(PI * splash));
+    spill.update(dt);
     splash = Math.max(0, splash - dt * 2.7);
   }
 

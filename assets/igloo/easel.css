@@ -1,0 +1,139 @@
+#easel {
+  --tool: 34px;
+  --swatch: clamp(26px, 7.6vw, 34px);
+  width: min(625px, 96vw, 128dvh - 140px);
+  max-width: none;
+  max-height: 96dvh;
+  box-sizing: border-box;
+  padding: 0 4px 4px;
+  border: 1px solid #0036a5;
+  border-radius: 9px 9px 3px 3px;
+  background: linear-gradient(#489cff, #0666f6 5px, #0055e5 25px, #003bbf 34px);
+  box-shadow: inset 1px 0 #338bff, inset -1px 0 #01269d, 3px 7px 22px #110f365e;
+  color: #161616;
+  font: 13px Tahoma, Arial, sans-serif;
+  user-select: none;
+}
+#easel::backdrop { background: #120b2145; }
+.art-frame header, .art-tools, .art-colors, .art-frame footer { display: flex; align-items: center; }
+.art-frame header { height: 34px; justify-content: space-between; }
+#art-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: white;
+  text-shadow: 1px 1px 1px #003184;
+  margin: 0;
+  font: bold 15px "Trebuchet MS", sans-serif;
+}
+#art-title::before, #paint-tools button::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background-image: url('paint-tools.svg');
+  background-position: inherit;
+}
+#art-title::before { background-position: 0 -24px; }
+#easel button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  background-color: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#easel #close-art {
+  width: 26px;
+  height: 26px;
+  color: white;
+  background: linear-gradient(140deg, #ffcbb3, #ed5427 48%, #c92808);
+  border: 1px solid white;
+  border-radius: 4px;
+  box-shadow: inset 0 0 2px #9a220e;
+  font: bold 23px/1 Arial, sans-serif;
+}
+#close-art:hover { filter: brightness(1.18); }
+.art-workspace {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  background: #ece9d8;
+  border-top: 1px solid white;
+}
+.art-tools {
+  flex-direction: column;
+  gap: 10px;
+  padding: 7px 5px;
+  border-right: 1px solid #aca899;
+}
+#paint-tools, #palette { display: grid; grid-template-columns: repeat(2, auto); }
+#paint-tools button { width: var(--tool); height: var(--tool); }
+#easel #paint-tools button:hover { background-color: #fff6cd; border-color: #bc9c55; }
+#easel #paint-tools [aria-pressed=true] {
+  border-color: #316ac5;
+  background-color: #bed5f6;
+  box-shadow: inset 1px 1px #83a6d4;
+}
+#brushes {
+  width: calc(var(--tool) * 2 - 8px);
+  background: white;
+  padding: 2px;
+  border: 1px inset #efecdb;
+}
+#brushes button { width: 100%; height: 27px; }
+#brushes button::before { content: ""; width: 70%; height: var(--size); background: currentColor; }
+#easel #brushes [aria-pressed=true] { background: #316ac5; color: white; }
+.art-paper { background: #818181; padding: 8px 12px 12px 8px; box-shadow: inset 2px 2px #545454; }
+#painting {
+  display: block;
+  width: 100%;
+  background: white;
+  box-shadow: 1px 1px 0 black;
+  image-rendering: pixelated;
+  touch-action: none;
+  cursor: crosshair;
+}
+.art-colors {
+  padding: 9px;
+  gap: 10px;
+  background: #ece9d8;
+  border-top: 1px solid #fff;
+}
+#current-color {
+  width: var(--swatch);
+  height: var(--swatch);
+  margin: -6px 7px 0 0;
+  box-shadow: 0 0 0 1px #555, 0 0 0 3px #fff, 6px 6px white, 6px 6px 0 1px #555;
+}
+#palette { grid-template-columns: repeat(8, var(--swatch)); gap: 2px; }
+#palette button {
+  width: var(--swatch);
+  height: var(--swatch);
+  border: 2px inset #f4f2e4;
+}
+#palette button[aria-pressed=true] { outline: 1px dotted white; outline-offset: -5px; box-shadow: inset 0 0 0 3px #111; }
+#easel button:focus-visible { outline: 2px dashed #ff9d00; outline-offset: -3px; }
+.art-frame footer { background: #ece9d8; border-top: 1px solid #aca899; padding: 3px; }
+.art-frame footer span { padding: 3px 7px; box-shadow: inset 1px 1px #aca899, 1px 1px white; }
+#tool-name { flex: 1; }
+#art-status { min-width: 114px; }
+@media (max-width: 500px) and (orientation: portrait) {
+  #easel { --tool: min(11vw, 42px); }
+  .art-workspace { display: flex; flex-direction: column; }
+  .art-tools { gap: 5px; }
+  #paint-tools { grid-template-columns: repeat(8, auto); }
+  #brushes { width: 85%; display: flex; }
+  #brushes button { height: 23px; }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  #easel { --swatch: 22px; --tool: 27px; width: min(97vw, 133dvh - 85px); }
+  .art-tools { gap: 3px; padding: 4px; }
+  #brushes button { height: 18px; }
+  .art-colors { padding: 5px; }
+  .art-frame footer { position: absolute; right: 7px; bottom: 17px; border: 0; }
+  #tool-name { display: none; }
+  #art-status { min-width: 0; max-width: 70px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #easel[open] { animation: pop-in 180ms ease-out; }
+}

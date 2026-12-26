@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -3 530 212">
+  <defs>
+    <path id="W" d="M0 1L5 30L18 8L30 29L36 1"/>
+    <path id="E" d="M0 3Q14 1 28 1M2 3L1 29L28 27M2 16L21 13"/>
+    <path id="L" d="M2 1L1 29Q13 29 26 28"/>
+    <path id="C" d="M30 5C19-5 0 2 1 17C2 31 21 34 30 25"/>
+    <path id="O" d="M15 2C2 3-4 18 4 26C13 35 32 29 32 14C32 5 25 0 15 2Z"/>
+    <path id="M" d="M0 30L5 1L18 23L31 1L36 29"/>
+    <path id="bang" d="M5 0L3 18M1 29L1 30"/>
+    <path id="I" d="M2 1Q0 16 1 30"/>
+    <path id="K" d="M1 1L1 30M28 0L2 16L29 30"/>
+    <path id="A" d="M0 30Q7 15 16 1Q23 12 32 30M5 20Q17 18 26 18"/>
+    <path id="R" d="M2 30L1 4C33-7 44 12 4 16Q16 20 30 30"/>
+    <path id="U" d="M1 2C-1 17-1 31 12 30S29 17 28 1"/>
+    <path id="N" d="M0 30L2 1Q13 16 27 29Q26 15 29 0"/>
+    <path id="D" d="M3 4L2 29C43 31 40-6 0 3"/>
+    <path id="X" d="M0 0L28 30M0 30L29 0"/>
+    <path id="P" d="M2 30L1 4C33-7 44 13 3 17"/>
+    <g id="welcome">
+      <g transform="translate(33 15) scale(1.5) skewX(-28)">
+        <use href="#W" x="0"/>
+        <use href="#E" x="49"/>
+        <use href="#L" x="90"/>
+        <use href="#C" x="129"/>
+        <use href="#O" x="172"/>
+        <use href="#M" x="217"/>
+        <use href="#E" x="266"/>
+        <use href="#bang" x="307"/>
+      </g>
+      <g transform="translate(42 103) scale(1) skewX(-28)">
+        <use href="#C" x="0"/>
+        <use href="#L" x="43"/>
+        <use href="#I" x="82"/>
+        <use href="#C" x="97"/>
+        <use href="#K" x="140"/>
+        <use href="#A" x="197"/>
+        <use href="#R" x="242"/>
+        <use href="#O" x="285"/>
+        <use href="#U" x="330"/>
+        <use href="#N" x="371"/>
+        <use href="#D" x="413"/>
+      </g>
+      <g transform="translate(41 160) scale(1) skewX(-28)">
+        <use href="#A" x="0"/>
+        <use href="#N" x="45"/>
+        <use href="#D" x="87"/>
+        <use href="#E" x="145"/>
+        <use href="#X" x="186"/>
+        <use href="#P" x="228"/>
+        <use href="#L" x="271"/>
+        <use href="#O" x="310"/>
+        <use href="#R" x="355"/>
+        <use href="#E" x="398"/>
+        <use href="#bang" x="439"/>
+      </g>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#welcome" stroke="#550a1b" stroke-width="15"/>
+    <use href="#welcome" stroke="white" stroke-width="7.3"/>
+  </g>
+</svg>

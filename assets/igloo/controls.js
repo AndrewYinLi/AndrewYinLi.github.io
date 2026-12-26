@@ -47,7 +47,7 @@ export function controls(canvas, penguin, andrew, stopWalking, jacuzzi, leaveTub
     }
   });
   window.addEventListener('keydown', event => {
-    if (event.isComposing) return;
+    if (event.isComposing || canvas.closest('[inert]')) return;
     if (event.key === 'Escape') {
       field.blur();
       setAim(false);
@@ -97,7 +97,6 @@ export function controls(canvas, penguin, andrew, stopWalking, jacuzzi, leaveTub
 
   return {
     bar, update, setAim,
-    get aiming() { return canvas.classList.contains('aiming'); },
-    get typing() { return document.activeElement instanceof HTMLInputElement; }
+    get aiming() { return canvas.classList.contains('aiming'); }
   };
 }

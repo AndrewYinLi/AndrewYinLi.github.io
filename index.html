@@ -10,6 +10,7 @@
   <link rel="preload" href="assets/igloo/fonts/LilitaOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
   <link rel="stylesheet" href="assets/igloo/style.css">
   <link rel="stylesheet" href="assets/igloo/card/card.css">
+  <link rel="stylesheet" href="assets/igloo/easel.css">
 </head>
 <body>
   <main>
@@ -42,6 +43,7 @@
     </section>
 
     <canvas></canvas>
+    <img id="welcome" src="assets/igloo/welcome.svg" alt="WELCOME! CLICK AROUND AND EXPLORE!" hidden>
     <button id="andrew" type="button" aria-haspopup="dialog" hidden>Andrew</button>
     <div class="speech" id="speech" role="status" hidden></div>
     <div class="speech" id="reply" role="status" aria-label="Andrew" hidden></div>
@@ -111,6 +113,28 @@
             </a>
           </nav>
         </div>
+      </div>
+    </dialog>
+    <dialog id="easel" aria-labelledby="art-title">
+      <div class="art-frame">
+        <header>
+          <h2 id="art-title">Shared canvas - Paint</h2>
+          <button type="button" id="close-art" aria-label="Close canvas" autofocus>×</button>
+        </header>
+        <div class="art-workspace">
+          <div class="art-tools">
+            <div id="paint-tools" role="group" aria-label="Drawing tools"></div>
+            <div id="brushes" role="group" aria-label="Stroke width"></div>
+          </div>
+          <div class="art-paper">
+            <canvas id="painting" width="128" height="96" aria-label="Draw with your finger or mouse"></canvas>
+          </div>
+        </div>
+        <div class="art-colors">
+          <span id="current-color" aria-hidden="true"></span>
+          <div id="palette" role="group" aria-label="Paint colors"></div>
+        </div>
+        <footer><span id="tool-name"></span><span id="art-status" role="status">Connecting…</span></footer>
       </div>
     </dialog>
     <div id="chat-log" hidden></div>

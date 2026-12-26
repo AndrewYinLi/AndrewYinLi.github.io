@@ -2,7 +2,7 @@ import * as THREE from './vendor/three.module.min.js';
 import { group, material, mesh, oval, shadow } from './geometry.js';
 
 const { PI, sin, cos } = Math;
-const sea = -0.93;
+export const sea = -0.93;
 const beach = -0.61;
 
 export function gradient(geometry, stops, coordinate) {
@@ -23,13 +23,56 @@ export function gradient(geometry, stops, coordinate) {
 }
 const unlit = new THREE.MeshBasicMaterial({ vertexColors: true });
 
-function sky(scene) {
-  const sky = gradient(new THREE.PlaneGeometry(180, 92, 1, 180), [
-    [-7.7, 0xc6f9ff], [-1.5, 0x32bfff], [10, 0x0789df], [24, 0x016cc5]
-  ], (p, i) => p.getY(i));
-  mesh(scene, sky, unlit, 0, 0, -26);
+function nightSky(scene, camera) {
+  const stars = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 8),
+    new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false }), 640);
+  const star = new THREE.Object3D();
+  star.quaternion.copy(camera.quaternion);
+  for (let i = 0; i < stars.count; i++) {
+    star.position.set((i * 23.17 % 60) - 30, (i * i * 0.731 % 36) - 6, -24);
+    star.scale.setScalar(0.016 + (i % 5) * 0.009);
+    star.updateMatrix();
+    stars.setMatrixAt(i, star.matrix);
+  }
+  scene.add(stars);
+
+  const disk = group(scene, -5.69, -1.4, -22);
+  disk.quaternion.copy(camera.quaternion);
   const sun = new THREE.MeshBasicMaterial({ color: 0xfff5b8 });
-  oval(scene, sun, -5.69, -1.4, -22, 1.02, 1.02, 1.02);
+  oval(disk, sun, 0, 0, 0, 1.02, 1.02, 1.02);
+  const glow = shadow(disk, 0, 0, -0.1, 2.25, 2.25, 0, 0x98ccff);
+  glow.rotation.x = PI / 2;
+  const craters = new THREE.MeshBasicMaterial({ color: 0x9fb6df, transparent: true, depthWrite: false });
+  for (const [x, y, r] of [[-0.44, 0.32, 0.19], [-0.2, 0.56, 0.08], [0.36, -0.44, 0.23],
+    [0.63, -0.12, 0.09], [-0.4, -0.46, 0.11]]) {
+    mesh(disk, new THREE.CircleGeometry(r, 20), craters, x, y, 1.03);
+  }
+  const moon = new THREE.Color(0xf1f8ff);
+  function setNight(t) {
+    sun.color.setHex(0xfff5b8).lerp(moon, t);
+    stars.visible = t > 0;
+    glow.visible = t > 0;
+    craters.visible = t > 0;
+    stars.material.opacity = t;
+    glow.material.opacity = 0.38 * t;
+    craters.opacity = 0.54 * t;
+  }
+  return { disk, setNight };
+}
+
+function sky(scene) {
+  const sky = new THREE.PlaneGeometry(180, 92, 1, 180);
+  const height = (p, i) => p.getY(i);
+  // Keep both palettes so reversing the transition always restores the same sky.
+  gradient(sky, [[-7.7, 0x7067ac], [-3, 0x192961], [2, 0x101942], [15, 0x060b27]], height);
+  const night = sky.attributes.color.array;
+  gradient(sky, [
+    [-7.7, 0xc6f9ff], [-1.5, 0x32bfff], [10, 0x0789df], [24, 0x016cc5]
+  ], height);
+  const colors = sky.attributes.color;
+  const day = colors.array.slice();
+  mesh(scene, sky, unlit, 0, 0, -26);
+  const cloudMaterial = unlit.clone();
   const puff = gradient(new THREE.SphereGeometry(1, 18, 12), [
     [-1, 0xb8e8ff], [0.45, 0xfffef2]
   ], (p, i) => p.getY(i));
@@ -38,7 +81,7 @@ function sky(scene) {
     cloud.scale.setScalar(size);
     for (const [cx, cy, w, h] of [[0, 0, 2.7, 0.35], [-1.28, 0.25, 0.85, 0.58],
       [0, 0.52, 1.05, 0.92], [1.03, 0.29, 0.77, 0.54], [2.35, 0.07, 0.77, 0.23]]) {
-      mesh(cloud, puff, unlit, cx, cy, 0).scale.set(w, h, h);
+      mesh(cloud, puff, cloudMaterial, cx, cy, 0).scale.set(w, h, h);
     }
   }
   clouds(-13.7, -2.04, 1.33);
@@ -47,6 +90,12 @@ function sky(scene) {
   clouds(14.4, -2.37, 0.76);
   clouds(-7, 5, 1.6);
   clouds(9, 12.4, 2.1);
+  const dusk = new THREE.Color(0x525789);
+  return t => {
+    cloudMaterial.color.setHex(0xffffff).lerp(dusk, t);
+    for (let i = 0; i < day.length; i++) colors.array[i] = THREE.MathUtils.lerp(day[i], night[i], t);
+    colors.needsUpdate = true;
+  };
 }
 
 function ocean(scene) {
@@ -55,7 +104,8 @@ function ocean(scene) {
   floor.translate(0, sea, 55 - 14.6);
   gradient(floor, [[-14.6, 0x087cc1], [-9, 0x00acd7], [1, 0x11c6cc],
     [9, 0x18d2cd], [18, 0x06b4d6], [40, 0x008ec1]], (p, i) => p.getZ(i));
-  mesh(scene, floor, unlit);
+  const water = unlit.clone();
+  mesh(scene, floor, water);
 
   // Short, broken streaks of reflected light across the water.
   const flecks = new THREE.InstancedMesh(new THREE.CircleGeometry(1, 8),
@@ -72,6 +122,11 @@ function ocean(scene) {
     flecks.setColorAt(i, new THREE.Color(i % 4 === 0 ? 0xffffff : 0x76effa));
   }
   scene.add(flecks);
+  const midnight = new THREE.Color(0x244993);
+  return t => {
+    water.color.setHex(0xffffff).lerp(midnight, t);
+    flecks.material.opacity = 0.69 - 0.44 * t;
+  };
 }
 
 function island(scene) {
@@ -102,7 +157,9 @@ function island(scene) {
     }
   }
   coast.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  mesh(scene, coast, unlit);
+  const shore = unlit.clone();
+  mesh(scene, coast, shore);
+  return shore;
 }
 
 // A folded leaf with a central ridge and split tips along the edges.
@@ -203,13 +260,44 @@ function palm(scene, x, z, lean, height, spread) {
   };
 }
 
-export function outside(scene) {
-  sky(scene);
-  ocean(scene);
-  island(scene);
-  return [
-    palm(scene, -10.91, -2.26, 2.21, 7.47, 1.08),
-    palm(scene, -11.06, 0.76, -0.99, 5.66, 0.82),
-    palm(scene, 11.18, -3.32, -0.48, 7.23, 1.06)
+export function outside(scene, camera, land) {
+  const ambient = new THREE.HemisphereLight(0xf5fcff, 0xa5c4ff, 1.7);
+  const key = new THREE.DirectionalLight(0xfff6e0, 2.05);
+  key.position.set(-4, 9, 5);
+  const fill = new THREE.DirectionalLight(0xd1e9ff, 1.1);
+  fill.position.set(5, 4, 2);
+  scene.add(ambient, key, fill);
+  const setSky = sky(scene);
+  const setOcean = ocean(scene);
+  const shore = island(land);
+  const { disk, setNight } = nightSky(scene, camera);
+  setNight(0);
+  const palms = [
+    palm(land, -10.91, -2.26, 2.21, 7.47, 1.08),
+    palm(land, -11.06, 0.76, -0.99, 5.66, 0.82),
+    palm(land, 11.18, -3.32, -0.48, 7.23, 1.06)
   ];
+  const tints = [
+    [ambient.color, 0x677aca], [ambient.groundColor, 0x354587],
+    [key.color, 0x8898dc], [fill.color, 0x42488b], [shore.color, 0x797ec2]
+  ].map(([color, night]) => ({ color, day: color.clone(), night: new THREE.Color(night) }));
+  let target = 0, progress = 0;
+  const daylight = {
+    night: 0,
+    hit(raycaster, padding) {
+      return raycaster.ray.distanceToPoint(disk.position) <= Math.max(1.02, padding);
+    },
+    activate() { target = 1 - target; },
+    update(dt) {
+      if (progress === target) return;
+      progress = THREE.MathUtils.clamp(progress + (target ? dt : -dt), 0, 1);
+      const t = THREE.MathUtils.smoothstep(progress, 0, 1);
+      this.night = t;
+      setNight(t);
+      setSky(t);
+      setOcean(t);
+      for (const { color, day, night } of tints) color.lerpColors(day, night, t);
+    }
+  };
+  return { palms, daylight };
 }

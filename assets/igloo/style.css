@@ -152,7 +152,7 @@ button:focus-visible {
   to { transform: scaleX(.92); }
 }
 
-canvas {
+main > canvas {
   visibility: hidden;
   display: block;
   width: 100%;
@@ -161,35 +161,48 @@ canvas {
   background: #039dd3;
 }
 
-.playing {
+main > canvas.playing {
   visibility: visible;
+}
+
+main[inert] > :not(canvas) { visibility: hidden; }
+
+#welcome {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  left: 50%;
+  top: 50%;
+  width: min(86vw, 520px, 125dvh);
+  translate: -50% -50%;
+  filter: drop-shadow(0 4px 0 #440e2545);
+  animation: welcome 1.9s ease-out forwards;
+}
+
+@keyframes welcome {
+  0% { opacity: 0; scale: .8; }
+  10% { opacity: 1; scale: 1.04; }
+  17%, 73% { opacity: 1; scale: 1; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #welcome { scale: none !important; }
 }
 
 #andrew {
   position: absolute;
   cursor: pointer;
-  padding: .48em .94em;
+  padding: .22em .55em;
   border: none;
-  border-radius: 999px;
-  background: #fff;
-  color: #161619;
-  box-shadow: 0 .15em .45em #4e302331, 0 .04em .12em #49302216;
+  border-radius: .28em;
+  background: rgb(38 40 46 / 62%);
+  color: white;
   user-select: none;
-  transform: translate(-50%, .38em);
-  font: 600 16px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  letter-spacing: -.025em;
-}
-
-#andrew::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: .86em;
-  height: .86em;
-  border-radius: .15em;
-  background: inherit;
-  transform: translate(-50%, -38%) rotate(45deg);
+  transform: translate(-50%, .15em);
+  font: 500 16px/1.15 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: -.01em;
 }
 
 /* Extend the name button over the seated penguin, including a touch target on phones. */
@@ -203,7 +216,7 @@ canvas {
   height: max(38px, calc(var(--seat-size) * 1.08 + .38em));
 }
 
-#andrew:hover, #andrew:focus-visible { background: #fff5f6; color: #ab102a; }
+#andrew:hover, #andrew:focus-visible { background: rgb(32 32 36 / 82%); }
 canvas.aiming ~ #andrew { pointer-events: none; }
 
 #toolbar {

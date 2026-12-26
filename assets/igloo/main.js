@@ -3,12 +3,15 @@ import { createPenguin } from './penguin.js';
 import { createAndrew } from './andrew.js';
 import { playerCard } from './card/card.js';
 import { buildRoom } from './room.js';
+import { outside, sea } from './outside.js';
+import { createIsland } from './iceberg.js';
 import { chair, constrainFloor, constrainStairs, floorHeight, route, tub, tubAccess } from './floors.js';
 import { createJacuzzi } from './jacuzzi.js';
 import { controls } from './controls.js';
 import { createBalloons } from './balloons.js';
 import { createTelevision } from './television.js';
 import { ninjaScene } from './ninjas.js';
+import { createEasel } from './easel.js';
 
 const canvas = document.querySelector('canvas');
 const game = document.querySelector('main');
@@ -20,24 +23,22 @@ const centerY = 2.35;
 camera.position.set(0, centerY + 66 * Math.sin(elevation), 66 * Math.cos(elevation));
 camera.lookAt(0, centerY, 0);
 
-const sky = new THREE.HemisphereLight(0xf5fcff, 0xa5c4ff, 1.7);
-const key = new THREE.DirectionalLight(0xfff6e0, 2.05);
-key.position.set(-4, 9, 5);
-const fill = new THREE.DirectionalLight(0xd1e9ff, 1.1);
-fill.position.set(5, 4, 2);
-scene.add(sky, key, fill);
-
+const island = createIsland(scene, sea);
+const { palms, daylight } = outside(scene, camera, island.land);
 const room = new THREE.Group();
-scene.add(room);
-const { barriers, stage, surfaces, flags, palms, rampart, sandfall, windowProp } = buildRoom(room, renderer);
-const ninjas = ninjaScene(scene, room, rampart);
+island.land.add(room);
+const { barriers, stage, surfaces, flags, rampart, sandfall, windowProp } = buildRoom(room, renderer);
+const ninjas = ninjaScene(island.land, room, rampart);
+const easel = createEasel(room);
 const television = createTelevision(stage);
 const andrew = createAndrew(room);
 const nameLabel = document.querySelector('#andrew');
-const penguin = createPenguin(scene);
+// Keep the tag anchored to the seat's resting position, even on a mid-flip resize.
+const seatLabel = andrew.root.localToWorld(new THREE.Vector3(0, -1.2, 0.24));
+const penguin = createPenguin(island.land);
 penguin.root.scale.setScalar(0.63);
 const jacuzzi = createJacuzzi(room, penguin);
-const balloons = createBalloons(scene, penguin);
+const balloons = createBalloons(island.land, penguin);
 const position = penguin.root.position;
 position.set(-6.62, 0, 1.56);
 
@@ -55,11 +56,10 @@ function resize() {
   renderer.setSize(width, height, false);
   television.render(renderer, 0);
   renderer.render(scene, camera);
-  // Center on Andrew's lap in his local coordinates, including the seat rotation.
-  const label = andrew.root.localToWorld(new THREE.Vector3(0, -1.2, 0.24)).project(camera);
+  const label = seatLabel.clone().project(camera);
   nameLabel.style.left = (1 + label.x) * width / 2 + 'px';
   nameLabel.style.top = (1 - label.y) * height / 2 + 'px';
-  nameLabel.style.fontSize = THREE.MathUtils.clamp(0.34 / scale, 11, 24) + 'px';
+  nameLabel.style.fontSize = THREE.MathUtils.clamp(0.3 / scale, 11, 20) + 'px';
   nameLabel.style.setProperty('--seat-size', 2.25 / scale + 'px');
 }
 // Build the first frame while the server picker is visible.
@@ -112,7 +112,9 @@ function pointRay(event) {
   if (ui.aiming || tvHit) return { tvHit };
   const touchScale = event.pointerType === 'touch' ? 2 * camera.right / canvas.clientWidth : 0;
   const padding = 15 * touchScale;
+  if (daylight.hit(raycaster, 22 * touchScale)) return { prop: daylight };
   if (windowProp.hit(raycaster, padding)) return { prop: windowProp };
+  if (easel.hit(raycaster, 20 * touchScale)) return { easelHit: true };
   const prop = ninjas.hit(raycaster, padding) ? ninjas :
     flags.find(flag => flag.hit(raycaster, padding)) ?? visiblePalm();
   // Keep a 40px touch target even when the whole island fits a narrow phone.
@@ -185,21 +187,36 @@ function throwBalloon(tvHit) {
   balloons.launch(target, normal, object?.userData.onBalloon);
 }
 
-let visitedAndrew = false;
-function approachAndrew(requested = false) {
-  const distance = Math.hypot(position.x - chair.x, position.z - chair.z);
-  // After closing, wait for another explicit click or a fresh approach.
-  if (requested || distance > 2.55) visitedAndrew = false;
-  if (distance <= 2.05) {
-    if (!visitedAndrew) card.open();
-    visitedAndrew = true;
-    return;
-  }
-  if (!requested) return;
+function pauseForDialog() {
   stopWalking();
   following = false;
-  walkTo(new THREE.Vector3(chair.x, 0, chair.z));
+  ui.setAim(false);
 }
+
+function walkUp(target, range, open, destination = target) {
+  let visited = false;
+  return (requested = false) => {
+    const distance = Math.hypot(position.x - target.x, position.z - target.z);
+    // Closing a dialog shouldn't reopen it until another click or a fresh approach.
+    if (requested || distance > range + 0.5) visited = false;
+    if (distance <= range) {
+      if (!visited) open();
+      visited = true;
+    } else if (requested) {
+      stopWalking();
+      following = false;
+      walkTo(new THREE.Vector3(destination.x, 0, destination.z));
+    }
+  };
+}
+
+const approachAndrew = walkUp(chair, 2.05, () => card.open());
+// Stand alongside the easel so the penguin can be seen when the editor closes.
+const approachEasel = walkUp(easel.position, 1.62, () => {
+  pauseForDialog();
+  face(easel.position.x - position.x, easel.position.z - position.z);
+  easel.dialog.showModal();
+}, { x: easel.position.x - 1.4, z: easel.position.z + 0.4 });
 
 function walk(dt) {
   speed = THREE.MathUtils.damp(speed, targetSpeed, 24, dt);
@@ -219,20 +236,35 @@ function walk(dt) {
   }
 }
 
-let rumble = 1.5;
-function updateRumble(dt) {
+let rumble = 1.5, taps = 0, lastTap = -Infinity;
+function tapSpeaker() {
+  const now = performance.now();
+  taps = now - lastTap < 650 ? taps + 1 : 1;
+  lastTap = now;
+  rumble = 0;
+  if (taps === 10) {
+    stopWalking();
+    following = false;
+    game.inert = true;
+    canvas.style.cursor = 'default';
+    island.start();
+  }
+}
+
+function updateRumble(dt, time) {
   if (rumble >= 1.5) return;
   rumble += dt;
   const strength = Math.max(0, 1 - rumble) ** 0.7;
-  const pulse = strength * Math.sin(18 * Math.PI * rumble);
-  television.shake(pulse);
+  const pulse = strength * Math.sin(18 * Math.PI * time);
+  television.shake(pulse * (1 + 0.1 * (taps - 1)));
   sandfall(rumble);
   // Move the canvas and its controls together. A little overscan hides the edges.
   if (strength > 0) {
-    const amplitude = Math.min(4, Math.min(innerWidth, innerHeight) * 0.006);
+    const size = Math.min(innerWidth, innerHeight);
+    const amplitude = Math.min(4, size * 0.0045) * (1 + 0.43 * (taps - 1));
     const x = amplitude * pulse;
-    const y = amplitude * 0.72 * strength * Math.sin(24 * Math.PI * rumble);
-    game.style.transform = `translate(${x}px, ${y}px) scale(${1 + 0.015 * strength})`;
+    const y = amplitude * 0.72 * strength * Math.sin(24 * Math.PI * time);
+    game.style.transform = `translate(${x}px, ${y}px) scale(${1 + 2.1 * amplitude * strength / size})`;
   } else {
     game.style.transform = '';
   }
@@ -269,6 +301,15 @@ function movePlayer(dt, time) {
 }
 
 function update(dt, time) {
+  updateRumble(dt, time);
+  if (island.active) {
+    island.update(dt);
+    if (!island.active) {
+      taps = 0;
+      game.inert = false;
+    }
+    return;
+  }
   if (!jacuzzi.jumping && !jacuzzi.soaking) movePlayer(dt, time);
   jacuzzi.update(dt, time);
   if (!jacuzzi.jumping && afterJump) {
@@ -279,30 +320,33 @@ function update(dt, time) {
   andrew.animate(dt, time, 0);
   for (const flag of flags) flag.update(dt);
   for (const palm of palms) palm.update(dt);
-  windowProp.update(dt, time);
+  daylight.update(dt);
+  windowProp.update(dt, time, daylight.night);
   ninjas.update(dt, time);
-  updateRumble(dt);
   approachAndrew();
+  approachEasel();
   balloons.update(dt);
   ui.update(camera);
 }
 
 export function play() {
   ui = controls(canvas, penguin, andrew, stopWalking, jacuzzi, leaveTub);
-  card = playerCard(() => {
-    stopWalking();
-    following = false;
-    ui.setAim(false);
-  });
+  card = playerCard(pauseForDialog);
+  easel.connect();
+  document.getElementById('welcome').hidden = false;
   nameLabel.addEventListener('click', () => approachAndrew(true));
   ui.bar.hidden = false;
   nameLabel.hidden = false;
   canvas.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
-    const { tvHit, speakerHit, prop, tubHit } = pointRay(event);
+    if (island.active || !event.isPrimary || event.button !== 0) return;
+    const { tvHit, speakerHit, prop, tubHit, easelHit } = pointRay(event);
     following = event.pointerType === 'mouse';
     if (ui.aiming) {
       throwBalloon(tvHit);
+      return;
+    }
+    if (easelHit) {
+      approachEasel(true);
       return;
     }
     if (tvHit || prop || speakerHit) {
@@ -310,7 +354,7 @@ export function play() {
       else if (enterOnArrival) stopWalking();
       if (tvHit) television.changeChannel();
       if (prop) prop.activate();
-      if (speakerHit) rumble = 0;
+      if (speakerHit) tapSpeaker();
       idle = 0;
       return;
     }
@@ -324,18 +368,15 @@ export function play() {
     aim();
   });
   canvas.addEventListener('pointermove', event => {
-    const { tvHit, speakerHit, prop, tubHit } = pointRay(event);
+    if (island.active) return;
+    const { tvHit, speakerHit, prop, tubHit, easelHit } = pointRay(event);
     following = event.pointerType === 'mouse';
-    canvas.style.cursor = tvHit || tubHit || prop || speakerHit ? 'pointer' : 'default';
+    canvas.style.cursor = tvHit || tubHit || prop || speakerHit || easelHit ? 'pointer' : 'default';
     if (dragPointer === event.pointerId && !tvHit) aim();
   });
   canvas.addEventListener('pointerleave', () => { following = false; });
   canvas.addEventListener('lostpointercapture', event => {
     if (event.pointerId === dragPointer) dragPointer = null;
-  });
-  window.addEventListener('keydown', event => {
-    if (card.active || ui.typing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.code === 'KeyT' && !event.repeat) television.changeChannel();
   });
 
   let last = performance.now();

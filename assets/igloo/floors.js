@@ -35,7 +35,7 @@ function terrace(parent, points, height, tint) {
   });
   slab.rotateX(-Math.PI / 2);
   slab.translate(0, -0.55, 0);
-  const top = new THREE.MeshBasicMaterial({ color: tint, map: trim.map });
+  const top = new THREE.MeshLambertMaterial({ color: tint, map: trim.map });
   const base = mesh(parent, slab, [top, sand(0xd99348)]);
   outline(base, sandInk, 0.029);
   return base;
@@ -45,8 +45,8 @@ export function buildLanding(parent) {
   shadow(parent, lower.x, -0.59, lower.z, 8.15, 6.8, 0.63, sandInk);
   shadow(parent, upper.x, -0.59, upper.z, 8.8, 7.5, 0.63, sandInk);
   terrace(parent, [...lowerWall, edgeAt(3.4), [3.4, 3.62], [2.68, 5.48], [0.63, 7.38],
-    [-1.5, 8.17], [-5.02, 8.17], [-7.69, 7.06], [-9.4, 5.3]], 0, 0xffdf9d);
-  const landing = terrace(parent, [...upperWall, [9.33, 1.4], [7.8, 2.63], edgeAt(5)], rise, 0xffe7ad);
+    [-1.5, 8.17], [-5.02, 8.17], [-7.69, 7.06], [-9.4, 5.3]], 0, 0xefcf94);
+  const landing = terrace(parent, [...upperWall, [9.33, 1.4], [7.8, 2.63], edgeAt(5)], rise, 0xefd6a3);
   const flight = group(parent);
   flight.rotation.y = angle;
   const surfaces = [landing];
