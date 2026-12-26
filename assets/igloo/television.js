@@ -9,14 +9,16 @@ const silver = material(0xdce2ec, 32);
 const black = material(0x0d1323);
 silver.side = THREE.DoubleSide;
 
+const speakerOffset = 2.69;
+
 function speaker(parent, side) {
-  const cabinet = group(parent, side * 2.57, 0, -3.69);
+  const cabinet = group(parent, side * speakerOffset, 0, -3.69);
   cabinet.rotation.y = -side * 0.18;
   shadow(cabinet, 0, 0.016, 0.1, 0.91, 0.73, 0.63);
-  outline(block(cabinet, charcoal, 0, 1.11, 0, 0.95, 2.19, 0.8, 0.085), ink, 0.036);
-  block(cabinet, steel, 0, 1.12, 0.39, 0.87, 2.07, 0.07, 0.03);
-  block(cabinet, black, 0, 1.12, 0.43, 0.82, 2.01, 0.05, 0.022);
-  for (const [y, size] of [[1.48, 1], [0.59, 0.68]]) {
+  outline(block(cabinet, charcoal, 0, 1.11, 0, 1.13, 2.19, 0.8, 0.085), ink, 0.036);
+  block(cabinet, steel, 0, 1.12, 0.39, 1.05, 2.07, 0.07, 0.03);
+  block(cabinet, black, 0, 1.12, 0.43, 1, 2.01, 0.05, 0.022);
+  for (const [y, size] of [[1.48, 1.12], [0.59, 0.76]]) {
     const driver = group(cabinet, 0, y, 0.46);
     driver.scale.setScalar(size);
     mesh(driver, new THREE.TorusGeometry(0.347, 0.031, 10, 40), steel);
@@ -121,7 +123,7 @@ export function createTelevision(scene) {
     speakers.forEach((cabinet, i) => {
       const side = i === 0 ? -1 : 1;
       cabinet.rotation.z = side * 0.072 * pulse;
-      cabinet.position.x = side * (2.57 - 0.06 * pulse);
+      cabinet.position.x = side * (speakerOffset - 0.06 * pulse);
       cabinet.position.y = 0.055 * Math.abs(pulse);
     });
   }

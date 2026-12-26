@@ -66,6 +66,7 @@ export function chatUI(bar, field, speak) {
   const submit = bar.querySelector('[type="submit"]');
   let name = '', timer;
   try { name = localStorage.getItem(nameKey) || ''; } catch { /* Storage may be disabled. */ }
+  if (isProfane(name)) name = '';
 
   function notify(text) {
     clearTimeout(timer);

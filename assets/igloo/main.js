@@ -29,7 +29,7 @@ scene.add(sky, key, fill);
 
 const room = new THREE.Group();
 scene.add(room);
-const { barriers, stage, surfaces, flags, palms, rampart, sandfall } = buildRoom(room, camera, renderer);
+const { barriers, stage, surfaces, flags, palms, rampart, sandfall, windowProp } = buildRoom(room, renderer);
 const ninjas = ninjaScene(scene, room, rampart);
 const television = createTelevision(stage);
 const andrew = createAndrew(room);
@@ -67,6 +67,7 @@ window.addEventListener('resize', resize);
 resize();
 
 const raycaster = new THREE.Raycaster();
+const speakerCenters = television.speakers.map(speaker => speaker.localToWorld(new THREE.Vector3(0, 1.1, 0.25)));
 const floor = new THREE.Plane(new THREE.Vector3(0, 1, 0));
 const pointer = new THREE.Vector2();
 let path = [];
@@ -109,10 +110,14 @@ function pointRay(event) {
   raycaster.setFromCamera(pointer, camera);
   const tvHit = raycaster.intersectObject(television.tv, true)[0];
   if (ui.aiming || tvHit) return { tvHit };
-  const padding = event.pointerType === 'touch' ? camera.right * 30 / canvas.clientWidth : 0;
+  const touchScale = event.pointerType === 'touch' ? 2 * camera.right / canvas.clientWidth : 0;
+  const padding = 15 * touchScale;
+  if (windowProp.hit(raycaster, padding)) return { prop: windowProp };
   const prop = ninjas.hit(raycaster, padding) ? ninjas :
     flags.find(flag => flag.hit(raycaster, padding)) ?? visiblePalm();
-  const speakerHit = raycaster.intersectObjects(television.speakers, true).some(hit => !hit.object.material.transparent);
+  // Keep a 40px touch target even when the whole island fits a narrow phone.
+  const speakerHit = raycaster.intersectObjects(television.speakers, true).some(hit => !hit.object.material.transparent)
+    || (padding > 0 && speakerCenters.some(center => raycaster.ray.distanceToPoint(center) <= 20 * touchScale));
   const tubHit = raycaster.intersectObjects(jacuzzi.targets, false).length > 0;
   return { prop, speakerHit, tubHit };
 }
@@ -274,6 +279,7 @@ function update(dt, time) {
   andrew.animate(dt, time, 0);
   for (const flag of flags) flag.update(dt);
   for (const palm of palms) palm.update(dt);
+  windowProp.update(dt, time);
   ninjas.update(dt, time);
   updateRumble(dt);
   approachAndrew();

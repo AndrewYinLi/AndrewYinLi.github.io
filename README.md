@@ -17,3 +17,8 @@ syncs to the public feed.
 
 After editing `database.rules.json`, deploy rules separately from the website
 with `firebase deploy --only database --project andrew-sandcastle-chat`.
+
+Chat checks messages and names with [Obscenity](https://github.com/jo3-l/obscenity)
+0.4.6 and its English dictionary. The browser bundle is in `assets/igloo/vendor`.
+Firebase rules also reject a limited set of slur patterns on direct writes.
+Run `node --test tests/chat.test.mjs` with Node 22 or newer to check the filter.

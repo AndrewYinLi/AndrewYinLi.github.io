@@ -8,8 +8,8 @@
         ".validate": "newData.hasChildren(['uid', 'text', 'at']) && newData.getPriority() == null",
         "uid": { ".validate": "newData.val() == auth.uid" },
         "at": { ".validate": "newData.val() == now" },
-        "name": { ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_][-a-zA-Z0-9_ ]{0,19}$/) && newData.val().toLowerCase() != 'andrew' && !newData.val().endsWith(' ')" },
-        "text": { ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^.*[^ ].*$/) && !newData.val().contains('\\n') && !newData.val().contains('\\r') && !newData.val().contains('\\t')" },
+        "name": { ".validate": "newData.isString() && newData.val().matches(/^[a-zA-Z0-9_][-a-zA-Z0-9_ ]{0,19}$/) && newData.val().toLowerCase() != 'andrew' && !newData.val().endsWith(' ') && !newData.val().toLowerCase().matches(/^((.*[^s])?n[^a-z]*[i1!][^a-z]*[g69][^a-z]*[g69]+[^a-z]*([e3][^a-z]*r|[a4@])|.*nigeriaa+|.*f[a4@]gg+[o0]t).*/)" },
+        "text": { ".validate": "newData.isString() && newData.val().length <= 120 && newData.val().matches(/^.*[^ ].*$/) && !newData.val().contains('\\n') && !newData.val().contains('\\r') && !newData.val().contains('\\t') && !newData.val().toLowerCase().matches(/^((.*[^s])?n[^a-z]*[i1!][^a-z]*[g69][^a-z]*[g69]+[^a-z]*([e3][^a-z]*r|[a4@])|.*nigeriaa+|.*f[a4@]gg+[o0]t).*/)" },
         "$other": { ".validate": false }
       }
     },

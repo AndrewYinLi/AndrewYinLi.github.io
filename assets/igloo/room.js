@@ -7,8 +7,6 @@ import { sunlit, trim, packed, sandInk, sandBlock } from './sand.js';
 import { outside } from './outside.js';
 import { windowView } from './window.js';
 
-const { PI, cos, sin } = Math;
-
 // Leave room for the penguin's body in front of the projecting trim.
 function barrier(frame, overhang) {
   const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(frame.quaternion);
@@ -46,45 +44,28 @@ function door(parent) {
   return barrier(frame, 0.38);
 }
 
-function windowFrame(parent, camera, renderer) {
+function windowFrame(parent) {
   const frame = group(parent, 7.05, rise + 2.05, -5.04);
   frame.rotation.y = -0.762;
   frame.scale.setScalar(0.86);
   block(frame, packed, 0, 0, -0.45, 2.66, 2.22, 1.02, 0.09);
-  windowView(frame, camera, renderer);
   outline(block(frame, sunlit, 0, 1.12, -0.18, 3.04, 0.4, 1.26, 0.075), sandInk, 0.039);
   outline(block(frame, sunlit, 0, -1.08, -0.26, 3.14, 0.26, 1.58, 0.07), sandInk, 0.039);
 
-  const curtain = material(0xf45b39);
-  curtain.emissive.setHex(0x751d0c);
-  curtain.side = THREE.DoubleSide;
-  const tie = material(0xffc333);
   for (const side of [-1, 1]) {
     block(frame, trim, side * 1.22, 0, 0, 0.23, 2, 0.36);
-    const fabric = new THREE.PlaneGeometry(1, 1, 40, 24);
-    const position = fabric.attributes.position;
-    for (let i = 0; i < position.count; i++) {
-      const u = position.getX(i), t = 0.5 - position.getY(i);
-      const width = 0.19 + 0.59 * Math.pow(Math.abs(t - 0.68) / 0.68, 0.85);
-      const folds = cos(5 * PI * u);
-      position.setXYZ(i,
-        side * (1.03 - width * 0.35) + u * width,
-        1.01 - 1.84 * t + 0.03 * folds * t,
-        0.34 + 0.085 * folds * width + 0.08 * sin(PI * t));
-    }
-    fabric.computeVertexNormals();
-    mesh(frame, fabric, curtain);
-    block(frame, tie, side * 0.955, -0.24, 0.42, 0.30, 0.14, 0.16, 0.052);
   }
-  return barrier(frame, 0.53);
+  return frame;
 }
 
-export function buildRoom(scene, camera, renderer) {
+export function buildRoom(scene, renderer) {
   const palms = outside(scene.parent);
   const { flags, rampart, sandfall } = buildCastle(scene);
   const stage = group(scene, upper.x, rise, -3.17);
   stage.scale.setScalar(0.81);
   const back = new THREE.Plane(new THREE.Vector3(0, 0, 1), 5.08);
   const surfaces = buildLanding(scene);
-  return { barriers: [door(scene), windowFrame(scene, camera, renderer), back], stage, surfaces, flags, palms, rampart, sandfall };
+  const frame = windowFrame(scene);
+  const windowProp = windowView(frame, renderer);
+  return { barriers: [door(scene), barrier(frame, 0.53), back], stage, surfaces, flags, palms, rampart, sandfall, windowProp };
 }
